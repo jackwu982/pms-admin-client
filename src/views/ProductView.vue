@@ -28,21 +28,7 @@
         产品加载失败，
         <el-button link type="primary" @click="load">重新加载</el-button>
       </div>
-      <el-table
-        v-loading="loading"
-        :data="products"
-        row-key="id"
-        :expand-row-keys="expandedIds"
-        @expand-change="onExpand">
-        <el-table-column type="expand">
-          <template #default="{ row }">
-            <ProductStructure
-              v-if="expandedIds.includes(String(row.id))"
-              :product="row as Product"
-              :revision="revisions[row.id] ?? 0"
-              @edit="editor = $event" />
-          </template>
-        </el-table-column>
+      <el-table v-loading="loading" :data="products" row-key="id">
         <el-table-column prop="name" label="产品名称" min-width="180" show-overflow-tooltip />
         <el-table-column prop="model" label="型号" min-width="140" show-overflow-tooltip />
         <el-table-column prop="spec" label="规格" min-width="140" show-overflow-tooltip />
@@ -54,9 +40,15 @@
           </template>
         </el-table-column>
         <el-table-column prop="remark" label="备注" min-width="160" show-overflow-tooltip />
-        <el-table-column label="操作" width="150" fixed="right">
+        <el-table-column label="操作" width="230" fixed="right">
           <template #default="{ row }">
             <div class="table-row-actions">
+              <el-button
+                link
+                type="primary"
+                @click="router.push({ name: 'product-manage', params: { id: row.id } })">
+                部件与工序
+              </el-button>
               <el-button
                 link
                 type="primary"
@@ -70,9 +62,6 @@
                 </el-button>
                 <template #dropdown>
                   <el-dropdown-menu>
-                    <el-dropdown-item @click="editor = { kind: 'part', product: row as Product }">
-                      新增部件
-                    </el-dropdown-item>
                     <el-dropdown-item @click="copyProduct(row as Product)">复制</el-dropdown-item>
                     <el-dropdown-item divided @click="deleteProduct(row as Product)">
                       删除
@@ -103,7 +92,8 @@
   import BaseSearchForm from '@/components/base/BaseSearchForm.vue'
   import BasePagination from '@/components/base/BasePagination.vue'
   import CatalogDialog from '@/components/product/CatalogDialog.vue'
-  import ProductStructure from '@/components/product/ProductStructure.vue'
+  import { useRouter } from 'vue-router'
+  const router = useRouter()
   import { productApi } from '@/api/product'
   import type { CatalogEditor, CatalogStatus, Product } from '@/types/productType'
 
@@ -118,8 +108,6 @@
   const total = ref(0)
   const loading = ref(false)
   const failed = ref(false)
-  const expandedIds = ref<string[]>([])
-  const revisions = reactive<Record<number, number>>({})
   const editor = ref<CatalogEditor>()
   let requestId = 0
   const busy = reactive(new Set<number>())
@@ -177,9 +165,6 @@
       if (current !== requestId) return
       products.value = res.data.list ?? []
       total.value = res.data.total ?? 0
-      expandedIds.value = expandedIds.value.filter((id) =>
-        products.value.some((p) => String(p.id) === id)
-      )
     } catch {
       if (current === requestId) {
         failed.value = true
@@ -189,10 +174,6 @@
     } finally {
       if (current === requestId) loading.value = false
     }
-  }
-  function onExpand(_row: Product, rows: Product[] | boolean) {
-    if (!Array.isArray(rows)) return
-    expandedIds.value = rows.map((row) => String(row.id))
   }
   function search() {
     params.pageNum = 1
@@ -207,14 +188,8 @@
   function saved() {
     const current = editor.value
     editor.value = undefined
-    if (current && current.kind !== 'product') {
-      const id = current.product.id
-      revisions[id] = (revisions[id] ?? 0) + 1
-      if (!expandedIds.value.includes(String(id))) expandedIds.value.push(String(id))
-    } else {
-      if (!current?.record) params.pageNum = 1
-      void load()
-    }
+    if (!current?.record) params.pageNum = 1
+    void load()
   }
   onMounted(load)
 </script>
