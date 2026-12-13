@@ -23,7 +23,9 @@
           {{ plan.planStart || '未设置' }} ~ {{ plan.planEnd || '未设置' }}
         </el-descriptions-item>
         <el-descriptions-item label="状态">
-          {{ planStatuses[plan.status] ?? '-' }}
+          <el-tag :type="planStatusTagTypes[plan.status] ?? 'info'">
+            {{ planStatuses[plan.status] ?? '未知状态' }}
+          </el-tag>
         </el-descriptions-item>
         <el-descriptions-item v-if="plan.remark" label="备注">
           {{ plan.remark }}
@@ -53,7 +55,12 @@
   import { useRoute, useRouter } from 'vue-router'
   import { ArrowLeft } from '@element-plus/icons-vue'
   import { productionPlanApi } from '@/api/productionPlan'
-  import { planStatuses, type ProductionPlan, type PlanEditor } from '@/types/productionPlanType'
+  import {
+    planStatuses,
+    planStatusTagTypes,
+    type ProductionPlan,
+    type PlanEditor,
+  } from '@/types/productionPlanType'
   import ProductionPlanStructure from '@/components/productionPlan/ProductionPlanStructure.vue'
   import ProductionPlanDialog from '@/components/productionPlan/ProductionPlanDialog.vue'
   import PlanMembersDialog from '@/components/productionPlan/PlanMembersDialog.vue'

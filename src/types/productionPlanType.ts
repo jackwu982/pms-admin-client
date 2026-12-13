@@ -50,6 +50,7 @@ export interface PlanMember {
   remark?: string
 }
 export const planStatuses = ['草稿', '已确认', '生产中', '已完成']
+export const planStatusTagTypes = ['info', 'primary', 'warning', 'success'] as const
 export const memberTypes = ['核心人员', '配合人员', '辅助人员']
 export type PlanEditor =
   | { kind: 'part'; plan: ProductionPlan; record: PlanPart }

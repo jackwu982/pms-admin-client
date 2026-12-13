@@ -16,7 +16,10 @@ function resource<T>(path: string) {
       api.put<unknown, HttpResponse<T>>(`/api/${path}`, body),
   }
 }
-export const productionPlanApi = resource<ProductionPlan>('production-plans')
+export const productionPlanApi = {
+  ...resource<ProductionPlan>('production-plans'),
+  remove: (id: number) => api.delete(`/api/production-plans/${id}`),
+}
 export const planPartApi = resource<PlanPart>('plan-parts')
 export const planOperationApi = resource<PlanOperation>('plan-operations')
 export const planMemberApi = {

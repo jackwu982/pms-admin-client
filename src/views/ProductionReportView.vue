@@ -94,7 +94,11 @@
             min-width="200"
             show-overflow-tooltip />
           <el-table-column label="状态" width="100">
-            <template #default="{ row }">{{ planStatuses[row.status] ?? '—' }}</template>
+            <template #default="{ row }">
+              <el-tag :type="planStatusTagTypes[row.status] ?? 'info'">
+                {{ planStatuses[row.status] ?? '未知状态' }}
+              </el-tag>
+            </template>
           </el-table-column>
           <el-table-column label="计划日期" min-width="220">
             <template #default="{ row }">
@@ -133,7 +137,7 @@
   import { computed, reactive, ref, onMounted, onUnmounted } from 'vue'
   import { productionBoardApi } from '@/api/productionBoard'
   import type { PlanProgress } from '@/types/productionBoardType'
-  import { planStatuses } from '@/types/productionPlanType'
+  import { planStatuses, planStatusTagTypes } from '@/types/productionPlanType'
   import { planCharts, operationProgressChart } from '@/utils/boardCharts'
   import BoardChart from '@/components/productionBoard/BoardChart.vue'
   const params = reactive({

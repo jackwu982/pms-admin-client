@@ -75,6 +75,13 @@ const router = createRouter({
         },
 
         {
+          path: 'product/:id',
+          name: 'product-manage',
+          component: () => import('@/views/ProductManageView.vue'),
+          meta: { activeMenu: 'product' },
+        },
+
+        {
           path: 'task',
           name: 'task',
           component: () => import('@/views/TaskView.vue'),

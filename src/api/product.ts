@@ -9,6 +9,7 @@ interface Page<T> {
 
 function catalogApi<T>(resource: string) {
   return {
+    remove: (id: number) => api.delete(`/api/${resource}/${id}`),
     list: (params: Record<string, unknown>) =>
       api.get<unknown, HttpResponse<Page<T>>>(`/api/${resource}/list`, { params }),
     get: (id: number) => api.get<unknown, HttpResponse<T>>(`/api/${resource}/${id}`),
@@ -22,7 +23,6 @@ function catalogApi<T>(resource: string) {
 export const productApi = {
   ...catalogApi<Product>('products'),
   copy: (id: number) => api.post<unknown, HttpResponse<Product>>(`/api/products/${id}/copy`),
-  remove: (id: number) => api.delete(`/api/products/${id}`),
 }
 export const partApi = catalogApi<Part>('parts')
 export const operationApi = catalogApi<Operation>('operations')

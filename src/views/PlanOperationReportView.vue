@@ -2,6 +2,7 @@
   <BaseTableContainer>
     <template #header-left-content><span class="font-semibold">上报记录</span></template>
     <template #header-right-content>
+      <el-button type="primary" @click="showCreate = true">添加上报记录</el-button>
       <el-button :loading="exporting" @click="exportReports">
         {{ exporting ? exportProgress : '导出上报记录' }}
       </el-button>
@@ -155,10 +156,11 @@
         </el-table-column>
         <el-table-column label="审核操作" width="112" fixed="right">
           <template #default="{ row }">
-            <template v-if="row.status === 0">
+            <template v-if="row.status === 0 || row.status === 1">
               <el-button
                 link
                 type="success"
+                v-if="row.status === 0"
                 :loading="reviewingId === row.id"
                 :disabled="reviewingId != null"
                 @click="review(row as PlanOperationReport, 'approve')">
@@ -184,9 +186,11 @@
         @size-change="search" />
     </template>
   </BaseTableContainer>
+  <ReportCreateDialog v-if="showCreate" @closed="showCreate = false" @saved="reportCreated" />
 </template>
 
 <script setup lang="ts">
+  import ReportCreateDialog from '@/components/planOperationReport/ReportCreateDialog.vue'
   import { onMounted, onUnmounted, reactive, ref } from 'vue'
   import { ElMessage, ElMessageBox } from 'element-plus'
   import { planOperationReportApi } from '@/api/planOperationReport'
@@ -194,6 +198,11 @@
   import { DATE_SHORTCUTS } from '@/util/dateShortcuts'
   import { useDayjs } from '@/util/dayjs'
 
+  const showCreate = ref(false)
+  function reportCreated() {
+    showCreate.value = false
+    search()
+  }
   const { dayjsFormat } = useDayjs()
   const params = reactive({
     pageNum: 1,
@@ -293,13 +302,14 @@
     return flag === 1 ? '标准工序' : flag === 0 ? '非标准工序' : '未知'
   }
   async function review(record: PlanOperationReport, action: 'approve' | 'reject') {
-    if (reviewingId.value != null || record.status !== 0) return
+    const canReview = record.status === 0 || (action === 'reject' && record.status === 1)
+    if (reviewingId.value != null || !canReview) return
     const label = action === 'approve' ? '通过' : '驳回'
     let rejectReason: string | undefined
     try {
       if (action === 'reject') {
         const result = await ElMessageBox.prompt(
-          `确定驳回上报记录“${record.id}”吗？拒绝理由可选填。`,
+          `确定驳回上报记录“${record.id}”吗？${record.status === 1 ? '驳回后将不再计入已通过的报工统计。' : ''}拒绝理由可选填。`,
           '驳回上报记录',
           {
             type: 'warning',
